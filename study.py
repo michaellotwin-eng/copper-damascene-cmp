@@ -1,3 +1,4 @@
+# Matched-density CMP analysis and pitch comparison plot.
 """Rebuild the matched comparison offline, or re-extract it from Park et al."""
 import argparse
 import csv
