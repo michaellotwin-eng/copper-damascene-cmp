@@ -1,4 +1,4 @@
-# Effect of line geometry on copper damascene CMP at fixed metal density
+# Line Geometry in Copper CMP
 
 ## Abstract
 
