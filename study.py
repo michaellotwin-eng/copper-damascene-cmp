@@ -151,10 +151,10 @@ def make_figure(result):
     buf = BytesIO()
     c = Canvas(buf, pagesize=(600, 344), invariant=1)
     c.translate(36, 71)
-    label(c, 0, 245, "At 50% copper, the two defects move in opposite directions", 17, INK, True)
+    label(c, 0, 245, "Dishing and erosion at a fixed copper area fraction of 50%", 17, INK, True)
     label(c, 0, 225, "Single-step process S     /     Equal line and space widths     /     Change = 1,000 µm minus 20 µm", 10, GRAY)
     chart(c, result)
-    label(c, 0, -8, "Each axis is a fraction of its own plot maximum. Compare pitches within each panel.", 10, INK, True)
+    label(c, 0, -8, "Each response is normalized to the maximum of its respective source plot.", 10, INK, True)
     label(c, 0, -24, "Whiskers show reading bounds (±0.02), clipped at the axis limits. They exclude process variation.", 9.5, GRAY)
     label(c, 0, -45, "Park et al.   /   VMIC 1998   /   Figures 5 and 6, right panels   /   Nine-die site averages", 9, GRAY)
     c.save()
@@ -169,7 +169,7 @@ def make_memo(result):
     label(c, 42, 750, "PROCESS ENGINEERING     /     COPPER DAMASCENE CMP", 9, OX, True)
     label(c, 570, 750, "EVIDENCE MEMO     01 / 01", 9, GRAY, True, "right")
     line(c, 42, 738, 570, 738, OX, 1.1)
-    label(c, 42, 706, "Equal copper density can hide a trade-off", 23, INK, True)
+    label(c, 42, 706, "Line geometry and copper CMP at fixed density", 21, INK, True)
 
     def paragraph(y, s, size=10.6, leading=14):
         for ln in simpleSplit(s, "Helvetica", size, 528):
@@ -177,23 +177,23 @@ def make_memo(result):
             y -= leading
         return y
 
-    paragraph(682, "At 50% copper, the wider pattern showed deeper copper recesses and less oxide loss. A rule that sees only copper fraction gives both layouts the same prediction for each defect. It misses both changes.", 11.5, 15)
+    paragraph(682, "At a copper area fraction of 50%, the wider lines exhibited greater dishing and lower oxide erosion. A density-only model predicts equal values for the two layouts and cannot resolve either difference.", 11.5, 15)
     paragraph(631, "The two arrays have 10/10 and 500/500 µm copper lines/oxide spaces. Both were polished with process S in experiment 2, a single step using S2 consumables, 3 psi down force, 2.85 psi back pressure and 285 rpm orbital speed. The target was just clear (0% overpolish). Local clearing time could still differ.")
     c.saveState()
     c.translate(42, 376)
     chart(c, result)
     c.restoreState()
-    paragraph(370, "Changes subtract the 20 µm value from the 1,000 µm value. Each scale uses its own plot maximum. Whiskers show ±0.02 reading bounds, clipped to the axis. These are nine-die means without reported dispersion.", 9.5, 12)
+    paragraph(370, "Contrasts are defined as the 1,000 µm value minus the 20 µm value. Each response is normalized separately. Whiskers represent ±0.02 reading bounds, clipped to the axis. The nine-die means lack dispersion estimates.", 9.5, 12)
 
     lower = [math.floor(100*(abs(d)-b)/2)/100 for *_, d, b in result.values()]
     y = 325
     for title, body in [
-        ("What the plots establish",
+        ("Resolution and limitations",
          f"Even allowing for reading error, any common prediction must miss at least one layout by at least {lower[0]:.2f} for dishing and {lower[1]:.2f} for erosion on their respective scales. The plots cannot establish statistical significance or a loss in nanometers. Pitch, line width and oxide spacing all grew 50-fold. Their individual effects cannot be separated."),
-        ("When to use density alone",
-         "Use copper fraction for screening only within a qualified range of widths, gaps, neighborhood patterns and polish conditions. Verify that errors on unseen pitches fit separate dishing and erosion budgets. For a change in line scale, measure both outcomes. One density sweep at one pitch cannot validate transfer across pitches."),
-        ("Smallest follow-up",
-         "Place the two line patterns in equal-size fields with identical surroundings. Swap their positions across dies. Repeat on independent wafers. Measure central-line recess and oxide loss in nm. Compare paired differences by wafer against a separate tolerance for each defect.")
+        ("Applicability of density-based screening",
+         "Density-based screening requires validation within a specified range of widths, gaps, surrounding patterns and polishing conditions. Errors on withheld pitches must meet separate tolerances for dishing and erosion. The available density sweep at one pitch cannot establish predictive accuracy across pitches."),
+        ("Proposed verification experiment",
+         "Two equal-size arrays with matched surroundings would alternate positions across dies on independently polished wafers. Paired differences in central copper recess and oxide loss, measured in nm and averaged by wafer, would be evaluated against separate prespecified tolerances.")
     ]:
         label(c, 42, y, title, 12.5, OX, True)
         y = paragraph(y-17, body) - 13
