@@ -73,3 +73,5 @@ python study.py --source park.pdf
 ## License
 
 The original code and documentation are available under the [MIT License](LICENSE). The source paper and its underlying measurements remain subject to their original terms.
+
+<!-- Summary of copper dishing and oxide erosion at matched density. -->
