@@ -1,14 +1,50 @@
-# Line Geometry in Copper CMP
+# Line geometry and surface loss in copper planarization
 
-## Abstract
+**[Read the full paper (PDF)](paper.pdf)**
 
-A matched comparison of two line arrays from Park et al. (1998) examined whether copper area fraction alone predicts post-polish topography. At 50% copper and identical nominal polishing conditions, increasing pitch from 20 to 1,000 µm coincided with a 0.81 increase in normalized copper dishing and a 0.98 decrease in normalized oxide erosion. Both differences exceeded the estimated reading uncertainty of ±0.04 per contrast. The results establish a limitation of density-only predictions for these layouts. The data do not distinguish the contributions of line width, oxide spacing and pitch or establish absolute material loss in nanometers.
+## Introduction
+
+Chemical mechanical planarization removes excess copper from a patterned dielectric. Polishing can leave a copper line below its neighboring oxide, a defect called dishing. The oxide itself can also lose thickness through erosion. A layout rule based on metal coverage treats fine and coarse arrays alike when the copper fraction is equal. This comparison tests that assumption separately for each response.
+
+## Methodology
+
+The analysis used Park et al. [1], experiment 2, single-step process S, vertical lines on mask 2b. The arrays span the widest shared pitch range in the two figures. Line and space both increased from 10 to 500 µm. Both arrays used S2 consumables, 3 psi down force, 2.85 psi back pressure, 285 rpm and a nominal zero-overpolish target. Each plotted point averaged nine dies.
+
+Four cross markers were extracted from the vector plots using logarithmic pitch and linear response coordinates. The authors normalized each response to its own maximum. Profilometry measured copper recess and optical thickness readings measured oxide loss. Half a marker height plus a frame stroke gave a rounded reading allowance of ±0.02 per point. Opposing endpoint shifts give ±0.04 per difference.
+
+## Results
+
+Coarse minus fine gave +0.81 for dishing and −0.98 for erosion. Both signs survive doubling the graphical allowances. Any density-only rule returns a single value for both arrays. At least one absolute error must reach half their separation, even if the prediction is placed exactly midway. Subtracting 0.04 from each separation before halving gives conservative lower bounds of 0.38 and 0.46 after rounding down.
+
+*Separate response scales for two arrays at equal copper coverage*
+
+| Pitch | Line width | Copper fraction | Dishing | Erosion |
+|---|---|---|---|---|
+| 20 µm | 10 µm | 0.50 | 0.19 | 1.00 |
+| 1,000 µm | 500 µm | 0.50 | 1.00 | 0.02 |
+
+## Discussion
+
+The separate normalizations prevent adding the two outcomes or ranking their physical magnitudes. Width, space and edge frequency changed together. Local clearing time could also differ. Selecting the widest contrast after inspecting the plots supports a counterexample but cannot estimate average performance on unfamiliar layouts. The separate density sweep at one pitch does not resolve that limitation.
+
+## Conclusion
+
+A density-only rule cannot represent both layouts. A useful validation mask would repeat several copper fractions at three or more pitches, with an entire pitch withheld from fitting. Registered measurements in nanometers would permit separate tests of copper recess and dielectric loss.
+
+## References
+
+1. T. Park et al. Pattern and Process Dependencies in Copper Damascene Chemical Mechanical Polishing Processes. VMIC, Santa Clara (1998), Table 1b and Figs. 5–6, right panels.
+
+## Supporting analysis
 
 [One-page memo](memo.pdf) · [Four digitized points](digitized.csv) · [Python analysis](study.py) · [Source PDF, page 5](https://boning.mit.edu/wp-content/uploads/2022/11/Pattern-and-Process-Dependencies-in-Copper-Damascene-Chemical-Mechanical-Polishing-Processes.pdf#page=5)
 
+<details>
+<summary>Detailed measurements, assumptions and source notes</summary>
+
 ![Separate normalized comparisons for copper dishing and oxide erosion at 20 and 1,000 micrometers pitch](matched-pitches.png)
 
-## Experimental data and selection criteria
+### Experimental data and selection criteria
 
 T. Park et al., *Pattern and Process Dependencies in Copper Damascene Chemical Mechanical Polishing Processes*, VMIC, Santa Clara, June 1998. See Table 1b and §II for conditions and metrology, §III for normalization, and Figures 5 and 6 for the data.
 
@@ -30,7 +66,7 @@ Both arrays were processed under experiment 2, process S (×), S2 consumables, 3
 
 Each marker averages nine dies at a site. Each plot is normalized to its own observed maximum. A reading of 1.00 means the largest plotted response, **not** removal of the entire layer. Separate normalization precludes summing the responses or comparing their absolute physical magnitudes.
 
-## Digitization and uncertainty
+### Digitization and uncertainty
 
 The CSV records the source, panel, marker, mask, recipe, instrument, axes and bounds for each reading. All `_pt` coordinates are PDF points measured from the lower left. With the pinned PDFium binding, `cross_index` is the zero-based index of the first diagonal in the page's object list. Its next object supplies the second diagonal. The S crosses appear after the M stars, which also have vertical and horizontal strokes. This distinguishes the nearly superimposed marks at 1,000 µm in Figure 6. The script uses the center of both diagonal bounding boxes and checks their agreement.
 
@@ -39,7 +75,7 @@ The CSV records the source, panel, marker, mask, recipe, instrument, axes and bo
 * The reading allowance equals half a marker height plus one frame stroke, divided by plot height. For dishing this is (2.34 + 0.40)/141.15 and for erosion (2.47 + 0.42)/149.18. Rounding each up to the next hundredth gives **±0.02**. These deliberately conservative visual allowances exclude process, measurement and sampling variation.
 * Contrasts are defined as coarse minus fine within each panel. The sum of the two endpoint allowances gives a conservative **±0.04** per difference. The observed changes are **+0.81** and **−0.98**. Even doubling the reading allowance leaves both signs unchanged. The figure clips whiskers at 0 and 1. The test retains the whole allowance.
 
-## Implications for density-based predictions
+### Implications for density-based predictions
 
 Any density-only function must return the same value for these two layouts under fixed conditions. At least one absolute error must be at least half their separation. Even after subtracting both reading allowances, that lower bound is **0.38 for dishing** and **0.46 for erosion**, rounded down. This holds even for a nonlinear rule.
 
@@ -47,13 +83,15 @@ The pitch sweep varies geometry only at 50% copper. The separate density sweep v
 
 For periodic lines, fraction = width / pitch and pitch = width + space. Width and space both increased 50-fold. Edge count per unit distance also changed, and site surroundings may differ. The data identify a **layout-scale difference** without isolating pitch as the cause.
 
-## Proposed verification experiment
+### Proposed verification experiment
 
 Two adjacent 5 × 5 mm fields would contain 250 periods of 10/10 µm lines and spaces and five periods of 500/500 µm lines and spaces, respectively. Each field would contain a central copper line and identical outer dummy fill. Alternating field positions across dies would reduce positional bias. The design requires matched stack, orientation, polishing conditions and endpoint criteria, with recorded clearing and stop times and measurements of the printed dimensions.
 
 Central copper recess and oxide loss would be measured in nanometers by profilometry and registered pre- and post-polish thickness measurements, respectively. Within-die differences would be averaged by wafer. An initial three independently polished wafers would provide a pilot estimate of variation for replication planning. For each response, an uncertainty interval wholly outside the specified tolerance band would indicate a consequential difference. An interval within the band would support local equivalence. Partial overlap would remain inconclusive.
 
 A separate predictive validation study would require several densities repeated at three or more pitches with an entire pitch withheld from fitting.
+
+</details>
 
 ## Reproduction
 
@@ -73,5 +111,3 @@ python study.py --source park.pdf
 ## License
 
 The original code and documentation are available under the [MIT License](LICENSE). The source paper and its underlying measurements remain subject to their original terms.
-
-<!-- Summary of copper dishing and oxide erosion at matched density. -->
